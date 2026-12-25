@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สายลับนากามะ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ทุกคนอยู่ที่เดียวกัน ยกเว้นสายลับหนึ่งคนที่ไม่รู้ว่าที่ไหน ถามกันไปมาแล้วจับให้ได้ 3–8 คน">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ff86b4;--rose:#f2609a;--ink:#3b0d2f;--lime:#d9f45a;--paper:#fff7f4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--pink);color:var(--ink);font:17px/1.55 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2,.main,.big{font-family:Mitr,Anuphan,Thonburi,sans-serif;font-weight:600;line-height:1.35}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-weight:600;cursor:pointer}
+button.main{background:var(--ink);color:#fff;font:600 20px/1.3 Mitr,Anuphan,sans-serif;min-height:58px;padding:10px 30px}
+button.main:hover{background:#5e1a4b}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input,select{width:100%;min-height:48px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+svg{display:block;width:100%}
+.small{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{color:#a1062f;font-weight:600;min-height:1.5em}
+
+#scene{height:clamp(170px,36vh,330px)}
+.setup{background:var(--paper);padding:clamp(22px,4vw,48px) clamp(16px,6vw,90px) 44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px clamp(24px,6vw,90px);align-items:start}
+.setup h1{font-size:clamp(38px,5.6vw,66px);line-height:1.25}
+.lead{font-size:20px;max-width:26em;margin-top:6px}
+.how{margin:20px 0 0;padding-left:1.3em;display:grid;gap:6px;max-width:34em}
+#form{display:grid;gap:14px}
+#form h2{font-size:22px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes button{border-radius:14px;line-height:1.35}
+[aria-pressed=true]{background:var(--lime)}
+#linkBox{display:grid;gap:10px}
+#linkBox .row input{flex:1 1 200px}
+#people{display:grid;gap:8px}
+.person{display:grid;grid-template-columns:34px minmax(0,1fr) 112px;gap:10px;align-items:center}
+.solo .person{grid-template-columns:34px minmax(0,1fr)}
+.solo .code{display:none}
+.code{text-align:center;font-weight:600}
+
+#game{min-height:100vh;display:flex;flex-direction:column;gap:18px;padding:16px clamp(14px,3vw,44px) 22px}
+.bar{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;font-weight:600}
+.bar b{font:600 22px Mitr,sans-serif}
+.bar .row{margin-left:auto}
+.stage{display:grid;gap:14px;justify-items:center;text-align:center}
+#clock{font:600 clamp(64px,11vw,124px)/1 Mitr,sans-serif;font-variant-numeric:tabular-nums}
+.up #clock{color:#a1062f}
+#head{font-size:clamp(27px,4vw,46px);overflow-wrap:anywhere;max-width:22em}
+#say{font-size:19px;max-width:38em}
+#ask{background:var(--lime);border:2px solid var(--ink);border-radius:16px;padding:10px 20px;display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:19px;font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#belt{list-style:none;margin:0 calc(-1*clamp(14px,3vw,44px));padding:10px clamp(14px,3vw,44px) 14px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;background:linear-gradient(transparent 0,var(--rose) 0)}
+#belt li{flex:0 1 136px;text-align:center;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#belt .bag{width:92px;margin:auto}
+#belt b{display:block;font:600 30px/1.25 Mitr,sans-serif;background:var(--paper);border:2px solid var(--ink);border-radius:10px;margin-top:4px;font-variant-numeric:tabular-nums}
+#belt button{width:100%;border-radius:14px;padding:8px 6px;line-height:1.3}
+.places{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.places button{width:100%;height:100%;border-radius:10px;padding:8px 6px;font-weight:600;line-height:1.35}
+#game .places button:disabled{opacity:1}
+.places .cut{text-decoration:line-through;opacity:.45}
+.places .hit{background:var(--lime)}
+#placeWrap{width:min(1100px,100%);margin:0 auto;display:grid;gap:8px}
+
+.sheet{width:min(720px,calc(100% - 28px));margin:clamp(14px,6vh,60px) auto;background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:clamp(20px,4vw,42px);display:grid;gap:16px}
+.sheet h1{font-size:clamp(28px,5vw,44px)}
+#rank{margin:0;padding:0;list-style:none}
+#rank li{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding:8px 0;font-weight:600;overflow-wrap:anywhere}
+#log{margin:0;padding-left:1.3em;display:grid;gap:6px}
+
+#phone,#pass{min-height:100dvh;display:grid;place-items:center;padding:18px 16px}
+.mine{width:min(440px,100%);display:grid;gap:14px;text-align:center}
+.mine h1{font-size:28px}
+#myCode{font:600 76px/1.1 Mitr,sans-serif;letter-spacing:.06em}
+.tag{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:20px 18px 24px;display:grid;gap:8px;align-content:center;min-height:210px;position:relative}
+.tag::before{content:"";width:54px;height:12px;border:3px solid var(--ink);border-radius:9px;margin:0 auto 6px;background:var(--pink)}
+.tag .big{font-size:32px;overflow-wrap:anywhere}
+#entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#cardCode{font:600 26px Mitr,sans-serif;text-align:center;letter-spacing:.12em}
+#phone .places{grid-template-columns:1fr 1fr}
+.plain{background:none;border-color:transparent;text-decoration:underline}
+
+@media(max-width:820px){
+.setup{grid-template-columns:minmax(0,1fr)}
+.places{grid-template-columns:1fr 1fr}
+#belt li{flex:0 1 96px}#belt .bag{width:66px}#belt b{font-size:24px}
+}
+@media(prefers-reduced-motion:no-preference){
+.peek{animation:peek 5s infinite}
+@keyframes peek{0%,40%,100%{transform:none}48%,62%{transform:translateX(5px)}70%,88%{transform:translateX(-5px)}}
+.pop{animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}}
+}
+</style>
+</head>
+<body>
+
+<main id="start" hidden>
+  <svg id="scene" viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice" role="img" aria-label="กระเป๋าเดินทางบนสายพาน ใบหนึ่งมีตาแอบมองออกมา"></svg>
+  <div class="setup">
+    <section>
+      <h1>สายลับนากามะ</h1>
+      <p class="lead">ทุกคนไปที่เดียวกัน ยกเว้นสายลับหนึ่งคนที่ไม่รู้ว่าที่ไหน แต่ต้องเนียนให้รอด</p>
+      <ol class="how">
+        <li>รับบัตรลับ เพื่อนๆ เห็นชื่อสถานที่ สายลับเห็นแค่ว่าตัวเองเป็นสายลับ</li>
+        <li>ผลัดกันถามคนละข้อ คนถูกถามได้ถามต่อ แต่ห้ามถามกลับคนที่เพิ่งถามเรา</li>
+        <li>ตอบให้เพื่อนรู้ว่าเราอยู่ที่นั่นจริง แต่อย่าชัดจนสายลับเดาออก</li>
+        <li>มั่นใจแล้วกดชี้ตัว ถ้าโดนจับ สายลับยังทายสถานที่แก้ตัวได้หนึ่งครั้ง</li>
+        <li>จับได้และทายผิด เพื่อนๆ ได้คนละ 1 แต้ม ถ้าสายลับรอดหรือทายถูก สายลับได้ 2 แต้ม</li>
+      </ol>
+    </section>
+    <form id="form">
+      <h2>เล่นกันแบบไหน</h2>
+      <div class="modes"><button type="button" id="mNet">คุยผ่านห้องเสียง<br>บัตรอยู่ในมือถือแต่ละคน</button><button type="button" id="mOne">นั่งอยู่ด้วยกัน<br>ส่งเครื่องเดียวเวียนดู</button></div>
+      <div id="linkBox">
+        <p>ส่งลิงก์นี้ลงแชต ทุกคนเปิดในมือถือแล้วจะเห็นเลขเช็กอิน 4 ตัวของตัวเอง คนแชร์จอก็เปิดด้วย</p>
+        <div class="row"><input id="link" readonly aria-label="ลิงก์รับบัตร"><button type="button" id="copyLink">คัดลอก</button></div>
+        <p id="linkMsg" class="small" role="status"></p>
+      </div>
+      <h2 id="whoHead"></h2>
+      <div id="people"></div>
+      <label class="row" for="mins">เวลาคุยต่อรอบ <select id="mins" style="width:auto"><option value="4">4 นาที</option><option value="6" selected>6 นาที</option><option value="8">8 นาที</option></select></label>
+      <p id="msg" class="err" role="alert"></p>
+      <button class="main">แจกบัตร</button>
+      <p class="small">3–8 คน สนุกสุดตอน 4 คนขึ้นไป ไม่ต้องสมัคร ชื่อไม่ถูกส่งออกจากเครื่องนี้</p>
+    </form>
+  </div>
+</main>
+
+<main id="pass" hidden>
+  <section class="mine">
+    <h1 id="passHead"></h1>
+    <div id="passBag" style="width:150px;margin:auto"></div>
+    <div class="tag" id="passCard" aria-live="polite"></div>
+    <button class="main" id="passBtn"></button>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <div class="bar"><b id="rno"></b><span id="pts"></span><div class="row"><button id="edit">แก้คนเล่น</button><button id="restart">เริ่มเกมใหม่</button></div></div>
+  <div class="stage" id="stage">
+    <p id="clock" role="timer"></p>
+    <h1 id="head"></h1>
+    <p id="say" role="status"></p>
+    <div id="ask"><span id="q"></span><button id="another">ขอคำถามอื่น</button></div>
+    <div class="act" id="act"></div>
+  </div>
+  <ul id="belt"></ul>
+  <div id="placeWrap"><p id="placeTip"></p><ul class="places" id="places"></ul></div>
+</main>
+
+<main id="end" class="sheet" hidden>
+  <h1 id="verdict"></h1>
+  <ol id="rank"></ol>
+  <div class="row"><button class="main" id="more">เล่นต่ออีก 3 รอบ</button><button id="copy">คัดลอกสรุปไปโพสต์</button><button id="fresh">เริ่มเกมใหม่</button></div>
+  <p id="copied" class="small" role="status" style="white-space:pre-line"></p>
+  <h2>วันนี้ไปไหนกันมาบ้าง</h2>
+  <ol id="log"></ol>
+</main>
+
+<main id="phone" hidden>
+  <section class="mine">
+    <div id="checkin">
+      <h1>เลขเช็กอินของคุณ</h1>
+      <p id="myCode"></p>
+      <p>บอกเลขนี้ให้คนแชร์จอ บอกดังๆ ได้เลย ไม่ใช่ความลับ</p>
+    </div>
+    <form id="entry"><input id="cardCode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="เลขบัตร" aria-label="เลขบัตร 4 ตัวใต้ชื่อคุณบนจอ"><button class="main">รับบัตร</button></form>
+    <p id="phoneMsg" role="status">พอแจกบัตรแล้ว ใส่เลข 4 ตัวที่อยู่ใต้ชื่อคุณบนจอที่แชร์</p>
+    <div id="card" hidden style="display:grid;gap:14px">
+      <div class="tag" id="cardFace" aria-live="polite"></div>
+      <button class="main" id="look"></button>
+      <p class="small">ที่ที่เป็นไปได้ แตะเพื่อขีดทิ้ง</p>
+      <ul class="places" id="myPlaces"></ul>
+    </div>
+    <button class="plain" id="reroll">เลขเช็กอินซ้ำกับเพื่อน ขอเลขใหม่</button>
+  </section>
+</main>
+
+<script src="cards.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
