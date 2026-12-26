@@ -16,10 +16,11 @@
     wheel: { name: 'กังหันลม', grip: 1, bumper: 0.85 },
     ice: { name: 'ลานน้ำแข็งไส', grip: 0.2, bumper: 0 }
   };
+  // top = ความเร็วเทียบกับคน, delay = เวลากว่าจะรู้ตัวว่าลูกเปลี่ยนทาง, err = กะระยะพลาด, kick = โอกาสกระแทก
   const BOT = {
-    easy: { err: 1.0, react: 0.3, kick: 0.25, boost: false },
-    mid: { err: 0.55, react: 0.16, kick: 0.55, boost: true },
-    hard: { err: 0.2, react: 0.07, kick: 0.9, boost: true }
+    easy: { top: 0.5, delay: 0.5, err: 2.0, react: 0.3, kick: 0.06, boost: false },
+    mid: { top: 0.65, delay: 0.36, err: 1.6, react: 0.22, kick: 0.18, boost: false },
+    hard: { top: 0.85, delay: 0.22, err: 1.15, react: 0.14, kick: 0.4, boost: false }
   };
   const hyp = Math.hypot, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // พิกัดของฝั่ง: a = ตามแนวเส้นประตู, d = ลึกเข้าสนาม (0 ที่เส้นประตู)
@@ -34,7 +35,7 @@
       o, arena: ARENAS[o.arena], t: 0, balls: [], warns: [], events: [], nextId: 1, spawnIn: 0.4, lastCorner: -1, winner: -1, spin: 0,
       ships: [0, 1, 2, 3].map(s => ({
         s, pos: 0, v: 0, score: o.score, alive: true, human: !!o.humans[s], kick: 0, cool: 0, kicks: 0,
-        ai: { think: 0, target: 0, off: 0, wantKick: false, seen: -1 }
+        ai: { think: 0, wait: 0, target: 0, off: 0, wantKick: false, seen: -1 }
       }))
     };
   }
@@ -43,22 +44,23 @@
   const speed = b => hyp(b.vx, b.vz);
 
   function bot(g, sh, dt) {
-    const k = BOT[g.o.level], ai = sh.ai, inp = { dir: 0, boost: false, kick: false };
-    ai.think -= dt;
+    const k = sh.skill || BOT[g.o.level], ai = sh.ai, inp = { dir: 0, boost: false, kick: false, top: k.top };
+    ai.think -= dt; ai.wait -= dt;
     let best = null, bt = 9;
     for (const b of g.balls) {
       const [a, d] = toLocal(sh.s, b.x, b.z), [va, vd] = dirLocal(sh.s, b.vx, b.vz);
-      if (vd < -0.3 && d > -0.2) { const t = Math.max(0, (d - P.hullB) / -vd); if (t < bt) { bt = t; best = { b, a: a + va * t }; } }
+      if (b.out < 0 && vd < -0.3 && d > 0) { const t = Math.max(0, (d - P.hullB) / -vd); if (t < bt) { bt = t; best = { b, a: a + va * t }; } }
     }
     if (ai.think <= 0) {
       ai.think = k.react * (0.7 + g.o.rnd() * 0.6);
       if (best) {
         if (ai.seen !== best.b.id + ':' + best.b.hits) {
           ai.seen = best.b.id + ':' + best.b.hits;
+          ai.wait = k.delay * (0.7 + g.o.rnd() * 0.6);
           ai.off = (g.o.rnd() + g.o.rnd() - 1) * k.err * (0.8 + speed(best.b) / 9);
           ai.wantKick = g.o.rnd() < k.kick;
         }
-        ai.target = clamp(best.a + ai.off, -P.shipMax, P.shipMax);
+        if (ai.wait <= 0) ai.target = clamp(best.a + ai.off, -P.shipMax, P.shipMax);
       } else ai.target = sh.pos * 0.3;
     }
     const e = ai.target - sh.pos, stop = sh.v * Math.abs(sh.v) / (2 * P.brake * g.arena.grip);
@@ -70,7 +72,7 @@
 
   function launch(g, c) {
     const sx = c & 1 ? 1 : -1, sz = c & 2 ? 1 : -1, ang = Math.atan2(-sz, -sx) + (g.o.rnd() - 0.5) * 1.0;
-    g.balls.push({ id: g.nextId++, x: sx * 3.95, z: sz * 3.95, vx: Math.cos(ang) * P.ballSpeed, vz: Math.sin(ang) * P.ballSpeed, hits: 0, idle: 0, last: -1 });
+    g.balls.push({ id: g.nextId++, x: sx * 3.95, z: sz * 3.95, vx: Math.cos(ang) * P.ballSpeed, vz: Math.sin(ang) * P.ballSpeed, hits: 0, idle: 0, last: -1, out: -1 });
     g.events.push({ type: 'launch', corner: c });
   }
 
@@ -89,7 +91,7 @@
 
     for (const sh of g.ships) {
       if (!sh.alive) continue;
-      const i = sh.human || g.mirror ? (inputs[sh.s] || {}) : bot(g, sh, dt), top = i.boost ? P.boostSpeed : P.shipSpeed, dir = i.dir || 0; sh.dir = dir; sh.boost = !!i.boost;
+      const i = sh.human || g.mirror ? (inputs[sh.s] || {}) : bot(g, sh, dt), top = (i.boost ? P.boostSpeed : P.shipSpeed) * (i.top || 1), dir = i.dir || 0; sh.dir = dir; sh.boost = !!i.boost;
       const goal = dir * top, grip = g.arena.grip;
       const rate = (dir && sh.v * dir >= 0 && Math.abs(sh.v) <= Math.abs(goal) ? P.accel : dir && sh.v * dir < 0 ? P.accel : P.brake) * grip;
       sh.v += clamp(goal - sh.v, -rate * dt, rate * dt);
@@ -102,6 +104,18 @@
     const gone = new Set();
     for (const b of g.balls) {
       b.x += b.vx * dt; b.z += b.vz * dt; b.idle += dt;
+      // ผ่านเส้นประตูแล้วคือเสียแต้มแน่นอน ไม่ชนอะไรอีก
+      if (b.out >= 0) {
+        const sh = g.ships[b.out], [a, d] = toLocal(b.out, b.x, b.z);
+        if ((d < P.half - P.goalDepth || Math.abs(a) > 6) && !g.mirror) {
+          gone.add(b);
+          if (sh.alive && g.ships.filter(k => k.alive).length > 1) {
+            sh.score--; g.events.push({ type: 'goal', side: sh.s, by: b.last, x: b.x, z: b.z });
+            if (sh.score <= 0) { sh.alive = false; sh.v = 0; g.events.push({ type: 'out', side: sh.s }); }
+          }
+        }
+        continue;
+      }
       for (const sh of g.ships) {
         if (!sh.alive) {
           const [a, d] = toLocal(sh.s, b.x, b.z), [va, vd] = dirLocal(sh.s, b.vx, b.vz);
@@ -110,7 +124,7 @@
         }
         const [a, d] = toLocal(sh.s, b.x, b.z), pa = a - sh.pos, [va, vd] = dirLocal(sh.s, b.vx, b.vz), sp = speed(b);
         // แรงผลัก: ดันลูกออกจากเรือ เร็วขึ้นทีละขั้น
-        if (sh.kick > 0 && b.kickedBy !== sh.s + ':' + sh.kicks && hyp(pa, d) < P.kickR && d > -0.4) {
+        if (sh.kick > 0 && b.kickedBy !== sh.s + ':' + sh.kicks && hyp(pa, d) < P.kickR && d > 0) {
           const [wx, wz] = dirWorld(sh.s, pa * 0.8 + sh.v * 0.04, Math.max(d, 0.55));
           setSpeed(b, wx, wz, Math.min(P.ballMax, sp + P.kickAdd));
           b.kickedBy = sh.s + ':' + sh.kicks; b.hits++; b.idle = 0; b.last = sh.s; sh.cool = Math.min(sh.cool, P.kickHit);
@@ -118,26 +132,22 @@
           continue;
         }
         const A = P.hullA + P.ballR, B = P.hullB + P.ballR, q = (pa / A) ** 2 + (d / B) ** 2;
-        if (q < 1) {
+        if (q < 1 && d > 0) {
           let na = pa / A ** 2, nd = d / B ** 2; const nl = hyp(na, nd) || 1; na /= nl; nd /= nl;
           const f = 1 / Math.sqrt(q || 1e-6);[b.x, b.z] = toWorld(sh.s, sh.pos + pa * f, d * f);
           const rel = (va - sh.v) * na + vd * nd;
           if (rel < 0) {
             const vn = va * na + vd * nd, push = vn < 0 ? -2 * vn : -rel;
             let ra = va + push * na + sh.v * P.carry, rd = vd + push * nd;
-            if (d > 0) rd = Math.max(rd, sp * 0.3);
+            rd = Math.max(rd, sp * 0.3);
             const [wx, wz] = dirWorld(sh.s, ra, rd); setSpeed(b, wx, wz, sp);
             b.hits++; b.idle = 0; b.last = sh.s;
             g.events.push({ type: 'hit', side: sh.s, x: b.x, z: b.z, sp });
           }
         }
-        const [, d2] = toLocal(sh.s, b.x, b.z);
-        if (d2 < P.half - P.goalDepth && !gone.has(b)) { if (g.mirror || g.ships.filter(k => k.alive).length < 2) break;
-          gone.add(b); sh.score--; g.events.push({ type: 'goal', side: sh.s, by: b.last, x: b.x, z: b.z });
-          if (sh.score <= 0) { sh.alive = false; sh.v = 0; g.events.push({ type: 'out', side: sh.s }); }
-        }
+        if (toLocal(sh.s, b.x, b.z)[1] < 0) { b.out = sh.s; break; }
       }
-      if (gone.has(b)) continue;
+      if (b.out >= 0) continue;
       // มุมสนามตัดเฉียง
       const lim = 2 * P.half - P.corner - P.ballR * Math.SQRT2, over = Math.abs(b.x) + Math.abs(b.z) - lim;
       if (over > 0) {

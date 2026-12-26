@@ -62,7 +62,7 @@
     put({ host: 1, room: N.code, nick: N.nick, s: {
       n: ++snapN, st: stage, c: r3(Math.max(0, count)), gid: g.gid || 0, cfg: [cfg.arena, cfg.level, cfg.score], loc: cfg.humans.map(h => h ? 1 : 0), seats: N.seats, names: N.names, wins, echo,
       t: r3(g.t), spin: r3(g.spin), win: g.winner,
-      b: g.balls.map(b => [b.id, r3(b.x), r3(b.z), r3(b.vx), r3(b.vz), b.hits, b.last, b.kickedBy || '']),
+      b: g.balls.map(b => [b.id, r3(b.x), r3(b.z), r3(b.vx), r3(b.vz), b.hits, b.last, b.kickedBy || '', b.out]),
       w: g.warns.map(w => [w.c, r3(w.t)]),
       p: g.ships.map(s => [r3(s.pos), r3(s.v), s.score, s.alive ? 1 : 0, r3(s.kick), s.kicks, s.dir || 0, s.boost ? 1 : 0, s.remote || (s.human ? 'L' : ''), r3(Math.max(0, s.cool))]),
       e: evs } });
@@ -82,7 +82,7 @@
   // เอาสถานะจากหัวห้องมาทับ แล้วเดินเวลาไปข้างหน้าเท่ากับ rtt
   N.apply = (g, s, seat, inputs, dt) => {
     g.t = num(s.t, 0, 1e5); g.spin = num(s.spin, 0, 1e6); g.warns = s.w.slice(0, 4).map(w => ({ c: num(w[0], 0, 3) | 0, t: num(w[1], 0, 2) }));
-    g.balls = s.b.map(b => ({ id: num(b[0], 0, 1e9), x: num(b[1], -8, 8), z: num(b[2], -8, 8), vx: num(b[3], -14, 14), vz: num(b[4], -14, 14), hits: num(b[5], 0, 1e6), last: num(b[6], -1, 3), kickedBy: String(b[7]), idle: 0 }));
+    g.balls = s.b.map(b => ({ id: num(b[0], 0, 1e9), x: num(b[1], -8, 8), z: num(b[2], -8, 8), vx: num(b[3], -14, 14), vz: num(b[4], -14, 14), hits: num(b[5], 0, 1e6), last: num(b[6], -1, 3), kickedBy: String(b[7]), out: num(b[8] === undefined ? -1 : b[8], -1, 3) | 0, idle: 0 }));
     const own = seat >= 0 ? g.ships[seat] : null, keep = own && { pos: own.pos, v: own.v, kick: own.kick, cool: own.cool, kicks: own.kicks };
     s.p.forEach((q, i) => { const sh = g.ships[i]; sh.score = num(q[2], 0, 99); sh.alive = !!q[3]; if (i !== seat) { sh.pos = num(q[0], -P.shipMax, P.shipMax); sh.v = num(q[1], -13, 13); sh.kick = num(q[4], -9, 1); sh.kicks = num(q[5], 0, 1e6); sh.cool = num(q[9], 0, 3); inputs[i] = { dir: Math.sign(num(q[6], -1, 1)), boost: !!q[7] }; } });
     const n = Math.round(Math.min(N.rtt, 260) / 1000 / dt), idle = inputs.map((v, i) => i === seat ? {} : { dir: v.dir, boost: v.boost });
