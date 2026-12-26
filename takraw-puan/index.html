@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ตะกร้อป่วน</title>
+<meta name="description" content="ขับกระทงกันลูกตะกร้อไม่ให้หลุดฝั่งตัวเอง เล่นออนไลน์กับเพื่อนได้ถึง 4 คน แค่เปิดลิงก์ ไม่ต้องสมัครอะไร">
+<meta property="og:title" content="ตะกร้อป่วน">
+<meta property="og:description" content="มากันลูกตะกร้อป่วนกันครับ เปิดลิงก์แล้วเล่นได้เลย">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Chonburi&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3dc;--plum:#3a1740;--gold:#ffc247;--pink:#ff5f7e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5b2348;color:var(--ink);font:500 16px/1.5 Mali,"Noto Sans Thai",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 10px;pointer-events:none}
+.p{display:flex;align-items:center;gap:8px;background:var(--plum);border-radius:14px;padding:4px 12px 4px 8px;border-bottom:4px solid var(--c)}
+.p i{width:26px;height:26px;border-radius:50%;background:var(--c);flex:none}
+.p b{font:400 28px/1 Chonburi,serif;min-width:1.3em;text-align:right}
+.p span{font-size:14px;white-space:nowrap}
+.p.hurt{animation:h .35s}.p.dead{opacity:.45}
+@keyframes h{30%{transform:translateY(8px) scale(1.12);background:var(--pink)}}
+#msg{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:400 clamp(40px,11vw,96px)/1.1 Chonburi,serif;text-align:center;text-shadow:0 5px 0 var(--plum)}
+#tools{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#tools button{background:var(--plum);border-radius:12px;padding:6px 14px}
+.panel{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;touch-action:pan-y;background:#3a174066}
+.card{width:min(720px,100%);background:var(--plum);border-radius:24px;padding:22px}
+h1{font:400 clamp(38px,8vw,52px)/1.05 Chonburi,serif;margin:0 0 6px;color:var(--gold)}
+p{margin:0 0 14px}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.seat{text-align:left;background:#54275a;border-radius:16px;padding:10px 14px;border-left:0;display:block;width:100%}
+.seat b{display:flex;align-items:center;gap:8px}.seat b::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--c)}
+.seat em{display:block;font-style:normal;color:var(--gold)}.seat small{display:block;font-size:14px}
+.seat[aria-pressed=true]{background:#7a3a68}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row>span{flex:0 0 72px}
+.row button{background:#54275a;border-radius:12px;padding:6px 14px}
+.row button[aria-pressed=true]{background:var(--gold);color:#3a1740}
+.net{background:#54275a;border-radius:16px;padding:12px 14px;margin:12px 0 8px}.net .row{margin:6px 0}.net .row button{background:#7a3a68}.net small{font-size:14px;display:block}
+.net.call{outline:3px solid var(--gold)}#code{text-transform:uppercase}
+#ncode{font:400 24px/1 Chonburi,serif;color:var(--gold);margin-right:auto}
+input{font:inherit;color:var(--ink);background:var(--plum);border:0;border-radius:12px;min-height:44px;padding:6px 14px;width:150px;user-select:text;-webkit-user-select:text}button:disabled{opacity:.55;cursor:default}
+.go{width:100%;background:var(--pink);color:#fff;border-radius:16px;font-weight:700;font-size:20px;padding:12px;margin-top:6px}
+#touch{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none}
+#touch div{display:flex;gap:10px}
+#touch button{pointer-events:auto;width:74px;height:74px;border-radius:50%;background:#3a1740cc;border:3px solid #fff3dc88;font-size:15px;font-weight:700;touch-action:none}
+#touch button.wait{opacity:.45}#touch button.on{background:var(--pink)}
+#touch svg{width:30px;height:30px;fill:currentColor;display:block;margin:auto}
+@media(max-width:560px){.p{flex-direction:column;gap:0;padding:4px 8px;flex:1}.p i{display:none}.p span{font-size:13px}#touch{padding:0 8px}#touch div{gap:6px}#touch button{width:68px;height:68px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.p.hurt{animation:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"></div><div id="msg" aria-live="polite"></div>
+<div id="touch" hidden><div>
+<button data-k="l" aria-label="ซ้าย"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button>
+<button data-k="r" aria-label="ขวา"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div>
+<button data-k="b">เร่ง</button><button data-k="k" id="kb">กระแทก</button></div></div>
+<div id="tools"><button id="mute">ปิดเสียง</button><button id="pause" hidden>พัก</button></div>
+<div class="panel" id="menu"><div class="card">
+<h1>ตะกร้อป่วน</h1>
+<p>ขับกระทงกันลูกตะกร้อไม่ให้หลุดฝั่งตัวเอง หลุดหนึ่งลูกเสียหนึ่งแต้ม แต้มหมดก่อนตกรอบ เหลือคนสุดท้ายชนะ</p>
+<div class="seats" id="seats"></div>
+<p id="pads" style="font-size:14px"></p>
+<div class="row" id="arena"><span>สนาม</span></div>
+<div class="row" id="level"><span>บอท</span></div>
+<div class="row" id="score"><span>แต้ม</span></div>
+<div class="net" id="nlobby"><div class="row"><b style="margin-right:auto">เล่นออนไลน์กับเพื่อน</b></div><div class="row"><input id="nick" maxlength="12" placeholder="ชื่อเล่น" aria-label="ชื่อเล่น" autocomplete="off"><button id="mk">สร้างห้อง</button></div><div class="row" id="web" hidden><input id="code" maxlength="5" placeholder="รหัสห้อง" aria-label="รหัสห้อง" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="jn">เข้าห้อง</button></div><div class="row" id="rooms"></div><small id="nmsg"></small></div>
+<div class="net" id="nroom" hidden><div class="row"><b id="ncode"></b><button id="lv">ออกจากห้อง</button></div><div class="row" id="ninv" hidden><button id="inv">ส่งลิงก์ชวน</button><input id="ilink" readonly hidden aria-label="ลิงก์ชวน" style="flex:1"></div><small id="nstat" aria-live="polite"></small></div>
+<button class="go" id="go">เริ่มเล่น</button>
+</div></div>
+<div class="panel" id="end" hidden><div class="card" style="width:min(420px,100%);text-align:center">
+<h1 id="who"></h1><p id="tally"></p><button class="go" id="again">อีกตา</button>
+<div class="row" style="justify-content:center;margin:10px 0 0"><button id="back">กลับเมนู</button></div></div></div>
+<script src="lib/three-0.128.0.min.js"></script><script src="lib/peerjs-1.5.5.min.js"></script><script src="room-web.js"></script>
+<script src="sim.js"></script><script src="net.js"></script><script src="game.js"></script>
+</body></html>
