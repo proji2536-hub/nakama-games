@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Nakama Series</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="รวมเกมละลายพฤติกรรมของ Nakama Game Club เปิดเว็บแล้วเล่นได้เลย ไม่ต้องสมัคร">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nakama Series รวมเกมละลายพฤติกรรม">
+<meta property="og:description" content="เรือนากามะ เบอร์ลับนากามะ สายลับนากามะ เลือกเกมแล้วเล่นได้เลย ไม่ต้องสมัคร">
+<meta property="og:url" content="https://proji2536-hub.github.io/nakama-games/">
+<meta property="og:image" content="https://proji2536-hub.github.io/nakama-games/cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Kanit:wght@700;800&family=Mali:wght@700&family=Mitr:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c1a4a;--paper:#fffdf3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:17px/1.55 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+header{padding:clamp(20px,3vw,36px) clamp(18px,3vw,44px);display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 48px}
+h1{font:800 clamp(38px,5vw,60px)/1.1 Kanit,Anuphan,Thonburi,sans-serif}
+header p{font-size:18px;max-width:34em}
+
+/* แต่ละเกมคือหนึ่งช่อง เพิ่มเกมใหม่ก็เพิ่ม <a class="game"> อีกอัน */
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.game{display:flex;flex-direction:column;min-height:540px;color:var(--c);background:var(--bg);text-decoration:none;overflow:hidden}
+.text{padding:clamp(22px,2.6vw,38px) clamp(18px,3vw,44px) 0;display:grid;gap:10px;justify-items:start}
+h2{font-size:clamp(32px,3.3vw,44px);line-height:1.3}
+.facts{font-weight:600}
+.play{margin-top:6px;padding:12px 28px;border-radius:14px;background:var(--c);color:#fff;font-weight:600;font-size:19px}
+.game:hover .play{text-decoration:underline;text-underline-offset:5px}
+.game:focus-visible{outline:5px solid var(--c);outline-offset:-10px}
+.game svg{display:block;width:100%;flex:1 1 0;min-height:240px;margin-top:20px}
+.ruea{--bg:#ffc27f;--c:#0d3239}.ruea h2{font-family:Mali,Anuphan,sans-serif}
+.ber{--bg:#ffd63d;--c:#1c1a4a}.ber h2{font-family:Kanit,Anuphan,sans-serif}
+.sai{--bg:#ff86b4;--c:#3b0d2f}.sai h2{font-family:Mitr,Anuphan,sans-serif}
+.num{font:800 44px Kanit,sans-serif;text-anchor:middle}
+
+.bob{animation:bob 4s ease-in-out infinite alternate}
+.peek{animation:peek 5s ease-in-out infinite}
+@keyframes bob{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(4px) rotate(2deg)}}
+@keyframes peek{0%,35%{transform:translateX(-4px)}50%,85%{transform:translateX(4px)}100%{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.bob,.peek{animation:none}}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr)}.game{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.text{padding-bottom:26px;align-content:center}.game svg{height:100%;min-height:280px;margin:0}}
+@media(max-width:599px){.game{display:block}.text{padding-bottom:0}.game svg{height:auto;min-height:0;aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nakama Series</h1>
+  <p>เกมละลายพฤติกรรมของ Nakama Game Club เข้าห้องเสียงเดียวกัน ให้คนหนึ่งเปิดเกมแล้วแชร์จอ เล่นได้เลยไม่ต้องสมัคร</p>
+</header>
+
+<main>
+  <a class="game ruea" href="ruea-nakama/">
+    <div class="text">
+      <h2>เรือนากามะ</h2>
+      <p>ทอยเต๋า ลงเรือลำเดียวกันไปเกาะสมบัติ แล้วแลกเรื่องเล่ากันระหว่างทาง</p>
+      <p class="facts">2–6 คน ประมาณ 15–20 นาที</p>
+      <span class="play">ออกเรือกัน</span>
+    </div>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="306" cy="92" r="46" fill="#fff0c2"/>
+      <path d="M-400 128h1200v172H-400z" fill="#0c8a99"/>
+      <path d="M258 128h98l-14 9h-70z" fill="#ffe08f" opacity=".7"/>
+      <g transform="translate(326 150)">
+        <ellipse cy="8" rx="46" ry="13" fill="#46b8ba"/><path d="M-36 7q8-19 36-19t36 19q-36 9-72 0z" fill="#ffe3a6"/><path d="M4-11q28 2 32 18-18 5-40 4 18-8 8-22z" fill="#eec47c"/>
+        <path d="M-3-9q8-18 2-38l6-1q7 22 1 40z" fill="#8a4a26"/>
+        <g fill="#2f9e5a"><path d="M2-47q-20-14-32 4 18-6 32-4z"/><path d="M2-47q22-12 32 6-16-8-32-6z"/><path d="M2-47q-16 0-20 20 8-14 20-20z"/></g>
+        <g fill="#1f7d45"><path d="M2-47q16 2 18 20-6-14-18-20z"/><path d="M2-47q-6-18 10-24-6 12-10 24z"/></g>
+      </g>
+      <path d="M-400 190q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v110H-400z" fill="#0a7b89"/>
+      <g transform="translate(158 204) scale(1.75)"><g class="bob">
+        <path d="M-3-74h5v66h-5z" fill="#5f2f16"/>
+        <path d="M4-70q38 18 34 52L4-14z" fill="#fffaf0"/><path d="M4-34q20 4 34 16L4-14z" fill="#f1dcc0"/>
+        <path d="M-5-64q-26 18-27 46l27 4z" fill="#ff5b3a"/><path d="M-3-74v-14l20 6-17 8z" fill="#ffd23f"/>
+        <path d="M-44-10h90q-6 30-26 30h-40q-18 0-24-30z" fill="#8a4a26"/><path d="M-38 6h78q-8 14-20 14h-40q-12 0-18-14z" fill="#6b3518"/>
+        <path d="M-46-14h94v7h-94z" fill="#c67a43"/>
+        <g fill="#ffe3a6"><circle cx="-18" cy="2" r="4"/><circle cx="1" cy="2" r="4"/><circle cx="20" cy="2" r="4"/></g>
+      </g></g>
+      <path d="M-400 236q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v64H-400z" fill="#075965"/>
+      <path d="M40 268q20-8 40 0t40 0M250 274q20-8 40 0t40 0" fill="none" stroke="#5fc6c8" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </a>
+
+  <a class="game ber" href="ber-lap/">
+    <div class="text">
+      <h2>เบอร์ลับนากามะ</h2>
+      <p>ใบ้เบอร์ลับของตัวเองด้วยคำเดียว แล้วช่วยกันเรียงเสื้อจากน้อยไปมาก</p>
+      <p class="facts">3–8 คน ประมาณ 15–20 นาที</p>
+      <span class="play">เริ่มเรียงเบอร์</span>
+    </div>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><g id="shirt">
+        <path d="M42 14 14 27 3 56l21 9 5-9v55h62V56l5 9 21-9-11-29-28-13q-18 14-36 0z" fill="var(--s)" stroke="#1c1a4a" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M42 14q18 16 36 0" fill="none" stroke="#1c1a4a" stroke-width="3.5"/>
+        <g fill="#fffdf3" stroke="#1c1a4a" stroke-width="2.5"><path d="M39 3h7v18h-7zM74 3h7v18h-7z"/></g>
+      </g></defs>
+      <path d="M-400 214h210v-40h130v66H60v-92h90v74h110v-50h80v60h90v-84h170v152H-400z" fill="#f2b705"/>
+      <path d="M-400 268h1200v32H-400z" fill="#1c1a4a"/>
+      <path d="M-400 20Q200 130 800 20" fill="none" stroke="#1c1a4a" stroke-width="4"/>
+      <g transform="translate(2 62) scale(1.1)"><use href="#shirt" style="--s:#e3342f"/><text class="num" x="60" y="87" fill="#fff">7</text></g>
+      <g transform="translate(134 66) scale(1.1)"><use href="#shirt" style="--s:#6fd3ff"/><text class="num" x="60" y="87" fill="#1c1a4a">?</text></g>
+      <g transform="translate(266 62) scale(1.1)"><use href="#shirt" style="--s:#ffffff"/><text class="num" x="60" y="87" fill="#1c1a4a">99</text></g>
+    </svg>
+  </a>
+
+  <a class="game sai" href="sai-lap/">
+    <div class="text">
+      <h2>สายลับนากามะ</h2>
+      <p>ทุกคนไปที่เดียวกัน ยกเว้นสายลับหนึ่งคนที่ไม่รู้ว่าที่ไหน ถามกันไปมาแล้วจับให้ได้</p>
+      <p class="facts">3–8 คน ประมาณ 20–25 นาที</p>
+      <span class="play">ตามหาสายลับ</span>
+    </div>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><g id="bag">
+        <path d="M42 26V10q0-6 6-6h24q6 0 6 6v16" fill="none" stroke="#3b0d2f" stroke-width="6"/>
+        <rect x="8" y="24" width="104" height="82" rx="14" fill="var(--s)" stroke="#3b0d2f" stroke-width="4"/>
+        <path d="M90 26h8q12 0 12 12v54q0 12-12 12h-8z" fill="#3b0d2f" opacity=".16"/>
+        <path d="M30 26v78M90 26v78" stroke="#3b0d2f" stroke-width="4"/>
+        <circle cx="28" cy="110" r="6" fill="#3b0d2f"/><circle cx="92" cy="110" r="6" fill="#3b0d2f"/>
+      </g></defs>
+      <path d="M-400 200h1200v100H-400z" fill="#f2609a"/><path d="M-400 236h1200v64H-400z" fill="#3b0d2f"/>
+      <path d="M-400 236h1200" stroke="#d9f45a" stroke-width="8" stroke-dasharray="60 26"/>
+      <use href="#bag" transform="translate(-28 108) scale(1.1)" style="--s:#ffc928"/>
+      <use href="#bag" transform="translate(294 108) scale(1.1)" style="--s:#2d6cdf"/>
+      <g transform="translate(92 27) scale(1.8)"><use href="#bag" style="--s:#8a4fe0"/>
+        <rect x="35" y="46" width="50" height="26" rx="8" fill="#3b0d2f"/><g fill="#d9f45a"><circle cx="49" cy="59" r="8"/><circle cx="71" cy="59" r="8"/></g>
+        <g class="peek" fill="#3b0d2f"><circle cx="49" cy="59" r="3.5"/><circle cx="71" cy="59" r="3.5"/></g></g>
+    </svg>
+  </a>
+</main>
+</body>
+</html>
