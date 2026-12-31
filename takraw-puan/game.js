@@ -145,7 +145,7 @@ function size() {
 const down = new Set(), tap = new Set(), tk = {};
 const typing = e => e.target.closest && e.target.closest('button') && mode !== 'play';
 addEventListener('keydown', e => {
-  if (typing(e)) return; if (mode === 'play') { if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) pause(); return; } }
+  if (typing(e)) return; if (mode === 'play') { if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) pause(); return; } if (e.code === 'KeyM') { if (!e.repeat) exit(); return; } }
   if (!e.repeat) { tap.add(e.code); down.add(e.code); }
 });
 addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => { down.clear(); for (const k in tk) tk[k] = 0; });
@@ -163,10 +163,10 @@ function pollPads() {
   if (pads.length !== padCount) { padCount = pads.length; padWas.length = 0; if (mode === 'menu') drawMenu(); }
   pads.forEach((p, n) => {
     const w = padWas[n], x = p.axes[0] || 0, y = p.axes[1] || 0;
-    const q = { hit: held(p, 0, 2), start: held(p, 9), prev: held(p, 12, 14) || x < -0.6 || y < -0.6, next: held(p, 13, 15) || x > 0.6 || y > 0.6 };
+    const q = { hit: held(p, 0, 2), start: held(p, 9), sel: held(p, 8), prev: held(p, 12, 14) || x < -0.6 || y < -0.6, next: held(p, 13, 15) || x > 0.6 || y > 0.6 };
     padWas[n] = q; if (!w) return;
     const on = k => q[k] && !w[k], panel = [$('menu'), $('end')].find(e => !e.hidden);
-    if (mode === 'play') { if (on('hit')) padKick[n] = true; if (on('start') && online() !== 'guest') { wake(); pause(); } return; }
+    if (mode === 'play') { if (on('hit')) padKick[n] = true; if (on('sel')) { exit(); return; } if (on('start') && online() !== 'guest') { wake(); pause(); } return; }
     if (!panel) return;
     const list = [...panel.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent), i = list.indexOf(document.activeElement), main = list.find(b => b.classList.contains('go'));
     if (on('next') || on('prev')) { const t = i < 0 ? main || list[0] : list[(i + (on('next') ? 1 : -1) + list.length) % list.length]; if (t) { t.focus({ focusVisible: true }); t.scrollIntoView({ block: 'nearest' }); } }
@@ -220,19 +220,28 @@ const hudName = s => (Net.role && ((g.ships[s].remote || online() === 'guest') &
 function hud() { $('hud').innerHTML = CAST.map((c, s) => `<div class="p" id="p${s}" style="--c:${c.c}"><i></i><span>${esc(hudName(s))}</span><b></b></div>`).join(''); score(); }
 function score() { g.ships.forEach(s => { const e = $('p' + s.s); e.querySelector('b').textContent = Math.max(0, s.score); e.classList.toggle('dead', !s.alive); }); }
 function fresh() { balls.forEach(b => { S.remove(b.m); b.tr.forEach(t => S.remove(t)); }); balls.clear(); ships.forEach(s => { s.sink = 0; s.rt = 9; }); setArena(g.o.arena); hud(); }
-function demo() { mode = 'menu'; seat = -1; g = Sim.create({ humans: [false, false, false, false], arena: cfg.arena }); fresh(); setView(0); $('menu').hidden = false; $('end').hidden = true; $('hud').hidden = true; $('pause').hidden = true; $('touch').hidden = true; $('msg').textContent = ''; size(); drawMenu(); }
+function demo() { mode = 'menu'; seat = -1; g = Sim.create({ humans: [false, false, false, false], arena: cfg.arena }); fresh(); setView(0); $('menu').hidden = false; $('end').hidden = true; $('hud').hidden = true; $('pause').hidden = true; $('exit').hidden = true; paused = false; msgT = 0; $('touch').hidden = true; $('msg').textContent = ''; size(); drawMenu(); }
 function begin(o) {
   if (document.activeElement) document.activeElement.blur();
   mode = 'play'; paused = false; count = 3; g = Sim.create(o); g.gid = gid;
   if (online() === 'host') g.ships.forEach(s => { if (!s.human && Net.seats[s.s]) { s.remote = Net.seats[s.s]; s.human = true; } });
   if (online() === 'guest') g.mirror = true;
-  const l = locals(); setView(l.length === 1 ? l[0] : 0); fresh(); tap.clear(); padKick.length = 0; $('pause').textContent = online() === 'guest' ? 'ออกจากห้อง' : 'พัก'; $('msg').textContent = '';
-  $('menu').hidden = $('end').hidden = true; $('hud').hidden = $('pause').hidden = false; $('touch').hidden = !($('touch').dataset.on && canTouch()); size();
+  const l = locals(); setView(l.length === 1 ? l[0] : 0); fresh(); tap.clear(); padKick.length = 0; $('pause').textContent = 'พัก'; exitLabel(false); $('exit').hidden = false; $('msg').textContent = '';
+  $('menu').hidden = $('end').hidden = true; $('hud').hidden = false; $('pause').hidden = online() === 'guest'; $('touch').hidden = !($('touch').dataset.on && canTouch()); size();
 }
 function wake() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 function start() { wake(); gid = Math.floor(Math.random() * 1e9) + 1; Net.newGame(); begin({ humans: cfg.humans, arena: cfg.arena, level: cfg.level, score: cfg.score }); }
-function pause() { if (mode !== 'play') return; if (online() === 'guest') { Net.leave(); return; } paused = !paused; showPause(); }
+// ออกกลางเกม: กดครั้งแรกถามย้ำ กดซ้ำภายใน 3 วินาทีคือออก (หัวห้องพาทุกคนกลับหน้าห้อง เพื่อนออกจากห้อง)
+let sureT = 0;
+function exitLabel(sure) { clearTimeout(sureT); sureT = 0; $('exit').classList.toggle('sure', sure); $('exit').textContent = sure ? 'กดอีกครั้งเพื่อออก' : online() === 'guest' ? 'ออกจากห้อง' : 'เมนูหลัก'; }
+function exit() {
+  if (mode !== 'play') return;
+  if (!sureT) { exitLabel(true); sureT = setTimeout(() => exitLabel(false), 3000); return; }
+  exitLabel(false); if (online() === 'guest') Net.leave(); else demo();
+}
+$('exit').onclick = () => { exit(); $('exit').blur(); };
+function pause() { if (mode !== 'play') return; if (online() === 'guest') { exit(); return; } paused = !paused; showPause(); }
 function showPause() { if (online() !== 'guest') $('pause').textContent = paused ? 'เล่นต่อ' : 'พัก'; $('msg').textContent = paused ? 'พักก่อน' : ''; }
 const stage = () => mode === 'play' ? (paused ? 'pause' : 'play') : mode === 'end' ? 'end' : 'lobby';
 // ภาพไม่กระตุกตอนรับสถานะใหม่: จำส่วนต่างไว้แล้วค่อย ๆ คืน
@@ -285,7 +294,7 @@ function handle(e) {
 }
 function finish(s) {
   mode = 'end'; g.winner = s; if (online() !== 'guest') wins[s]++; for (let i = 0; i < 5; i++) burst((i - 2) * 1.8, 1, 0, 26, 7);
-  setTimeout(() => { if (mode !== 'end') return; $('who').textContent = hudName(s) + ' ชนะ!'; $('again').hidden = online() === 'guest'; $('back').textContent = online() === 'guest' ? 'ออกจากห้อง' : 'กลับเมนู'; $('tally').textContent = 'ชนะสะสม  ' + CAST.map((c, i) => c.name + ' ' + wins[i]).join('  ·  ') + (online() === 'guest' ? '  รอหัวห้องเริ่มตาใหม่' : ''); $('msg').textContent = ''; $('end').hidden = false; $('pause').hidden = $('touch').hidden = true; $('again').focus(); }, 1300);
+  setTimeout(() => { if (mode !== 'end') return; $('who').textContent = hudName(s) + ' ชนะ!'; $('again').hidden = online() === 'guest'; $('back').textContent = online() === 'guest' ? 'ออกจากห้อง' : 'กลับเมนู'; $('tally').textContent = 'ชนะสะสม  ' + CAST.map((c, i) => c.name + ' ' + wins[i]).join('  ·  ') + (online() === 'guest' ? '  รอหัวห้องเริ่มตาใหม่' : ''); $('msg').textContent = ''; $('end').hidden = false; $('pause').hidden = $('exit').hidden = $('touch').hidden = true; $('again').focus(); }, 1300);
 }
 
 /* ---------- ลูปหลัก ---------- */

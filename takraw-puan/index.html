@@ -25,6 +25,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #msg{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:400 clamp(40px,11vw,96px)/1.1 Chonburi,serif;text-align:center;text-shadow:0 5px 0 var(--plum)}
 #tools{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px}
 #tools button{background:var(--plum);border-radius:12px;padding:6px 14px}
+#exit{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--plum);border-radius:12px;padding:6px 14px}#exit.sure{background:var(--pink);color:#fff;font-weight:700}
 .panel{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;touch-action:pan-y;background:#3a174066}
 .card{width:min(720px,100%);background:var(--plum);border-radius:24px;padding:22px}
 h1{font:400 clamp(38px,8vw,52px)/1.05 Chonburi,serif;margin:0 0 6px;color:var(--gold)}
@@ -57,6 +58,7 @@ input{font:inherit;color:var(--ink);background:var(--plum);border:0;border-radiu
 <button data-k="l" aria-label="ซ้าย"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button>
 <button data-k="r" aria-label="ขวา"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div>
 <button data-k="b">เร่ง</button><button data-k="k" id="kb">กระแทก</button></div></div>
+<button id="exit" hidden>เมนูหลัก</button>
 <div id="tools"><button id="mute">ปิดเสียง</button><button id="pause" hidden>พัก</button></div>
 <div class="panel" id="menu"><div class="card">
 <h1>ตะกร้อป่วน</h1>
@@ -73,6 +75,6 @@ input{font:inherit;color:var(--ink);background:var(--plum);border:0;border-radiu
 <div class="panel" id="end" hidden><div class="card" style="width:min(420px,100%);text-align:center">
 <h1 id="who"></h1><p id="tally"></p><button class="go" id="again">อีกตา</button>
 <div class="row" style="justify-content:center;margin:10px 0 0"><button id="back">กลับเมนู</button></div></div></div>
-<script src="lib/three-0.128.0.min.js"></script><script src="lib/peerjs-1.5.5.min.js"></script><script src="room-web.js?v=fab0ab09"></script>
-<script src="sim.js?v=fab0ab09"></script><script src="net.js?v=fab0ab09"></script><script src="game.js?v=fab0ab09"></script>
+<script src="lib/three-0.128.0.min.js"></script><script src="lib/peerjs-1.5.5.min.js"></script><script src="room-web.js?v=aebd2820"></script>
+<script src="sim.js?v=aebd2820"></script><script src="net.js?v=aebd2820"></script><script src="game.js?v=aebd2820"></script>
 </body></html>
